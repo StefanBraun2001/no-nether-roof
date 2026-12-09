@@ -5,10 +5,10 @@ Server-side Fabric mod. Detects players standing on top of the Nether
 bed/respawn-anchor spawn point - or the world spawn if they don't have
 one - with a warning message.
 
-Current build: **A0.2.0** (alpha), MC **26.3**. Grab a built jar from
+Current build: **A0.2.1** (alpha), MC **26.4**. Grab a built jar from
 the [Releases](../../releases) page, or build from source with
-`./gradlew build` inside `26.3/` (needs JDK 25). Older releases built for MC 26.2 are
-kept published for anyone still on that version.
+`./gradlew build` inside `26.4/` (needs JDK 25). Older releases built for MC 26.2 and 26.3 are
+kept published for anyone still on those versions.
 
 ## Install
 
@@ -51,9 +51,11 @@ Config file: `config/nnr.json` (created on first run).
   (server-local time; survives restarts).
 - **maxLogLines** (default: `1000`) - the oldest lines are dropped first.
 
-Editing the file requires a server restart (or reload, if one is added
-later) to take effect - there's no in-game config screen, since this mod
-has no client-side component.
+After editing the file, run **`/nnr reload`** (operators, permission level
+2) or restart the server. If the file can't be read (e.g. a JSON typo),
+the reload is refused with the error in chat and the old settings stay
+active. There's no in-game config screen, since this mod has no
+client-side component.
 
 ## AI disclosure
 

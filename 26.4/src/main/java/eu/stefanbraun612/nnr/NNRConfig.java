@@ -39,6 +39,17 @@ public class NNRConfig {
 		return config;
 	}
 
+	/** For /nnr reload: throws instead of falling back, so a broken file never replaces the running config. */
+	public static NNRConfig read() throws IOException {
+		if (!Files.exists(PATH)) {
+			return new NNRConfig();
+		}
+		try (var reader = Files.newBufferedReader(PATH)) {
+			NNRConfig config = GSON.fromJson(reader, NNRConfig.class);
+			return config != null ? config : new NNRConfig();
+		}
+	}
+
 	public void save() {
 		try {
 			Files.createDirectories(PATH.getParent());

@@ -1,8 +1,13 @@
 package eu.stefanbraun612.nnr;
 
+import com.google.gson.JsonParseException;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -11,6 +16,7 @@ import net.minecraft.world.level.portal.TeleportTransition;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
 
@@ -30,6 +36,32 @@ public class NNRMod implements ModInitializer {
 		}
 
 		ServerTickEvents.END_LEVEL_TICK.register(NNRMod::onLevelTick);
+		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
+				dispatcher.register(Commands.literal("nnr")
+						.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+						.then(Commands.literal("reload").executes(ctx -> reload(ctx.getSource())))));
+	}
+
+	private static int reload(CommandSourceStack source) {
+		NNRConfig fresh;
+		try {
+			fresh = NNRConfig.read();
+		} catch (IOException | JsonParseException e) {
+			LOGGER.warn("nnr.json could not be reloaded, keeping the old settings", e);
+			source.sendFailure(Component.literal("nnr.json could not be read, old settings kept: " + e.getMessage()));
+			return 0;
+		}
+		fresh.save(); // adds options missing from the file
+		if (!fresh.logTeleports) {
+			teleportLog = null;
+		} else if (teleportLog == null || fresh.maxLogLines != config.maxLogLines) {
+			teleportLog = new TeleportLog(fresh.maxLogLines);
+		}
+		config = fresh;
+		source.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+				"NNR config reloaded: enabled=%s, yThreshold=%d, logTeleports=%s",
+				config.enabled, config.yThreshold, config.logTeleports)), true);
+		return 1;
 	}
 
 	private static void onLevelTick(ServerLevel level) {
