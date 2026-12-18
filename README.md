@@ -5,7 +5,7 @@ Server-side Fabric mod. Detects players standing on top of the Nether
 bed/respawn-anchor spawn point - or the world spawn if they don't have
 one - with a warning message.
 
-Current build: **A0.2.1** (alpha), MC **26.4**. Grab a built jar from
+Current build: **0.2.1**, MC **26.4** (also checked against 26.4.1). Grab a built jar from
 the [Releases](../../releases) page, or build from source with
 `./gradlew build` inside `26.4/` (needs JDK 25). Older releases built for MC 26.2 and 26.3 are
 kept published for anyone still on those versions.
